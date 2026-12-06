@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="format-detection" content="telephone=no">
 <title>بيتنا</title>
 <meta name="theme-color" content="#0a0c12">
@@ -168,9 +168,19 @@ body[data-theme="pure"]::before,body[data-theme="supabase"]::before{background:v
 .key:active{background:var(--a-soft);transform:scale(.96)}
 .key.blank{background:transparent;border:0}
 
-.sheet{position:fixed;inset:0;background:rgba(5,7,11,.55);display:flex;align-items:flex-end;z-index:80;animation:fade .2s}
+.sheet{position:fixed;left:0;right:0;top:var(--vvt,0px);height:var(--vvh,100dvh);background:rgba(5,7,11,.55);display:flex;flex-direction:column;justify-content:flex-end;z-index:80;animation:fade .2s;cursor:pointer;touch-action:manipulation;overscroll-behavior:contain}
 body[data-mode="light"] .sheet{background:rgba(25,35,50,.35)}
-.sheetbox{width:100%;max-width:520px;margin:0 auto;background:var(--bg2);border-radius:26px 26px 0 0;border-top:1px solid var(--gb);padding:10px 16px 22px;animation:up .25s ease;max-height:92vh;overflow-y:auto}
+.sheetbox{width:100%;max-width:520px;margin:0 auto;background:var(--bg2);border-radius:26px 26px 0 0;border-top:1px solid var(--gb);padding:0 16px 0;animation:up .25s ease;max-height:calc(100% - max(10px,env(safe-area-inset-top)));overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;cursor:auto;touch-action:manipulation}
+.sheet-hd{position:sticky;top:0;z-index:2;background:var(--bg2);padding-top:10px;margin:0 -16px;padding-left:16px;padding-right:16px;padding-bottom:12px !important;margin-bottom:0 !important}
+.sheet-ft{position:sticky;bottom:0;z-index:2;background:var(--bg2);margin:0 -16px !important;padding:12px 16px calc(14px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--line)}
+.sheet-ft .btn{margin-top:0 !important}
+.sheet-ft .btn+.btn,.sheet-ft div[style*="display:flex"]{margin-top:0}
+.sheet-ft>div:first-child:not(.btn){margin-top:0}
+.sheet-gap{height:14px}
+.amtd{font-size:44px;font-weight:700;letter-spacing:-1px;font-variant-numeric:tabular-nums;min-height:54px;direction:ltr;text-align:start}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.kp button{height:50px;border-radius:14px;background:var(--field);border:1px solid var(--line);color:var(--tx);font-family:inherit;font-size:21px;font-weight:500;cursor:pointer;touch-action:manipulation}
+.kp button:active{background:var(--a-soft)}
 .handle{width:40px;height:4px;border-radius:99px;background:var(--line);margin:0 auto 14px}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 .chip{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--field);border:1px solid var(--line);color:var(--mut);cursor:pointer}
@@ -536,9 +546,9 @@ function vAdd(){
    <div class="hd"><button class="iconbtn" data-act="back">${ico('x',16)}</button><h1>${t('add')}</h1><div style="width:36px"></div></div>
    <div style="padding:6px 2px 4px"><div class="lbl">${t('amount')}</div>
      <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px">
-       <input id="amt" type="number" inputmode="decimal" placeholder="0" value="${c.amount}"
-        style="background:none;border:0;outline:none;color:var(--tx);font-family:inherit;font-size:44px;font-weight:700;letter-spacing:-1px;width:100%;font-variant-numeric:tabular-nums">
-       <div style="font-size:14px;font-weight:600;color:var(--mut2)">${cur()}</div></div></div>
+       <div class="amtd" id="amtd">${c.amount||'0'}</div><input id="amt" type="hidden" value="${c.amount}">
+       <div style="font-size:14px;font-weight:600;color:var(--mut2)">${cur()}</div></div>
+     <div class="kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button data-act="amtkey" data-v="${k}">${k==='b'?ico('x',18):k}</button>`).join('')}</div></div>
    <div style="margin-top:12px"><div class="lbl" style="margin:0 2px 7px">${t('cat')}</div>
      <div class="dd">${S.cats.map(x=>`<button class="it ${x.id===c.cat?'on':''}" data-act="pickcat" data-id="${x.id}">
        <span class="ic sm">${ico(x.icon,15)}</span><span>${x.name}</span><span class="n">${money(spentCat(x.id))}</span></button>`).join('')}
@@ -726,9 +736,29 @@ function vSettings(){
 /* ---------- sheets ---------- */
 function sheet(html){
   const el=document.getElementById('sheet'); el.classList.remove('hidden');
-  el.innerHTML=`<div class="sheet" data-act="closesheet"><div class="sheetbox" data-stop="1"><div class="handle"></div>${html}</div></div>`;
+  el.innerHTML=`<div class="sheet" data-act="closesheet"><div class="sheetbox" data-stop="1"><div class="handle" style="margin:10px auto 6px"></div>${html}<div class="sheet-gap"></div></div></div>`;
+  const box=el.querySelector('.sheetbox'), kids=[...box.children].filter(k=>!k.classList.contains('handle')&&!k.classList.contains('sheet-gap'));
+  if(kids[0])kids[0].classList.add('sheet-hd');
+  let fi=-1; kids.forEach((k,i)=>{if(fi<0&&(k.matches('.btn')||k.querySelector(':scope > .btn')))fi=i});
+  if(fi>=0){
+    const wrap=document.createElement('div'); wrap.className='sheet-ft';
+    kids[fi].before(wrap); kids.slice(fi).forEach(n=>wrap.appendChild(n));
+    const g=box.querySelector('.sheet-gap'); if(g)g.remove();
+  }
+  document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  window.scrollTo(0,0); vvFix();
 }
-function closeSheet(){document.getElementById('sheet').classList.add('hidden');document.getElementById('sheet').innerHTML=''}
+function closeSheet(){
+  const el=document.getElementById('sheet');el.classList.add('hidden');el.innerHTML='';
+  document.activeElement&&document.activeElement.blur&&document.activeElement.blur();
+  window.scrollTo(0,0);
+}
+function vvFix(){
+  const v=window.visualViewport, r=document.documentElement.style;
+  if(v){r.setProperty('--vvh',v.height+'px');r.setProperty('--vvt',v.offsetTop+'px')}
+}
+if(window.visualViewport){visualViewport.addEventListener('resize',vvFix);visualViewport.addEventListener('scroll',vvFix)}
+vvFix();
 
 function sheetCat(id){
   const c=id?catById(id):{id:'',name:'',icon:'basket',budget:0};
@@ -819,6 +849,11 @@ function act(a,el){
     case 'go': go(v); break;
     case 'back': go('home'); break;
     case 'pickcat': current.cat=id; document.querySelectorAll('.dd .it').forEach(b=>b.classList.toggle('on',b.dataset.id===id)); break;
+    case 'amtkey': {
+      const h=document.getElementById('amt'); let a=String(h.value||''); const k=v;
+      if(k==='b')a=a.slice(0,-1); else if(k==='.'){if(a.indexOf('.')<0)a=(a||'0')+'.'} else if(a.length<9){a=(a==='0'?'':a)+k}
+      h.value=a; current.amount=a; document.getElementById('amtd').textContent=a||'0'; break;
+    }
     case 'saveentry': {
       const amt=Number(document.getElementById('amt').value);
       if(!amt||amt<=0){toast('اكتب مبلغ صحيح',1);return}
@@ -949,7 +984,7 @@ document.addEventListener('click',e=>{
   if(k){pinKey(k.dataset.k);return}
   const el=e.target.closest('[data-act]');
   if(!el)return;
-  if(el.dataset.act==='closesheet'&&e.target.closest('[data-stop]'))return;
+  if(el.dataset.act==='closesheet'&&el.classList.contains('sheet')&&e.target.closest('[data-stop]'))return;
   e.preventDefault(); act(el.dataset.act,el);
 });
 document.addEventListener('input',e=>{
