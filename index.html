@@ -915,9 +915,9 @@ function act(a,el){
     case 'saveconnect': {
       let u=document.getElementById('sburl').value.trim().replace(/\/+$/,''), k=document.getElementById('sbkey').value.trim();
       if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(u)||k.length<40){toast(S.settings.lang==='ar'?'الرابط أو المفتاح مش صح':'Invalid URL or key',1);return}
-      localStorage.setItem('baytna.sb',JSON.stringify({url:u,key:k})); location.reload(); break;
+      localStorage.removeItem('baytna.sboff'); localStorage.setItem('baytna.sb',JSON.stringify({url:u,key:k})); location.reload(); break;
     }
-    case 'disconnect': localStorage.removeItem('baytna.sb'); localStorage.setItem('baytna.sbskip','1'); location.reload(); break;
+    case 'disconnect': localStorage.removeItem('baytna.sb'); localStorage.setItem('baytna.sboff','1'); location.reload(); break;
     case 'syncnow': syncNow(); toast(S.settings.lang==='ar'?'بيزامن...':'Syncing...'); break;
     case 'forgot': {
       if(!confirm('هتختار رمز جديد، والبيانات هتتحمل تاني من النت. متأكد؟'))return;
@@ -948,7 +948,8 @@ window.__app={get S(){return S},go,save,act,applyTheme};
 </script>
 <script>/* ---------- cloud sync (Supabase) ---------- */
 const CFGKEY='baytna.sb';
-function sbCfg(){try{const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');return c&&c.url&&c.key?c:null}catch(e){return null}}
+const DEF_CFG={url:'https://vhpitjuhbruemyxpcwyq.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZocGl0anVoYnJ1ZW15eHBjd3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NDgxMDIsImV4cCI6MjExMjEyNDEwMn0.9Xq5d1tCHlkGN7GF0FXyqQI2SHNMJKQ6bvKtDIxpDsc'};
+function sbCfg(){try{if(localStorage.getItem('baytna.sboff'))return null;const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');return c&&c.url&&c.key?c:DEF_CFG}catch(e){return DEF_CFG}}
 const SHARED_KEYS=['appName','currency','salary','monthStart','showVerse','showPrayer','verseSec','city','lat','lon','showDevice'];
 let sb=null, syncReady=false, syncState='off', snapE=new Map(), snapKV=new Map();
 let pushT=null, pushing=false, pushAgain=false, pullT=null, pulling=false;
@@ -1024,7 +1025,7 @@ async function pull(first){
     if(before!==after&&!sheetOpen&&view!=='add'){applyTheme();go(view)}
     pulling=false;
     await push();
-  }catch(e){console.warn('sync pull',e); pulling=false; setSync('err')}
+  }catch(e){console.warn('sync pull',e); pulling=false; setSync('err'); if(first&&(e.code||e.status)&&!window.__sheetShown){window.__sheetShown=1;sheetConnect()}}
 }
 function save0(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const _save=save;
@@ -1032,7 +1033,7 @@ save=function(){_save(); syncSoon()};
 function syncLocalWipe(){syncReady=false;snapE=new Map();snapKV=new Map()}
 function syncNow(){ if(!sbCfg()){sheetConnect();return} if(!sb){startSync();return} pull(!syncReady) }
 function startSync(){
-  const cfg=sbCfg(); if(!cfg){setSync('nocfg'); askConnect(); return}
+  const cfg=sbCfg(); if(!cfg){setSync('nocfg'); return}
   const go2=()=>{
     try{
       sb=window.supabase.createClient(cfg.url,cfg.key);
@@ -1064,7 +1065,7 @@ function askConnect(){
   },1500);
 }
 function sheetConnect(){
-  const c=sbCfg(), ar=S.settings.lang==='ar';
+  const c=sbCfg()||DEF_CFG, ar=S.settings.lang==='ar';
   sheet(`<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
     <div style="font-size:16px;font-weight:700">${ar?'ربط قاعدة البيانات':'Connect database'}</div>
     <button class="iconbtn" data-act="skipconnect">${ico('x',15)}</button></div>
@@ -1072,7 +1073,7 @@ function sheetConnect(){
    <div class="field"><input id="sburl" type="url" dir="ltr" placeholder="https://xxxx.supabase.co" value="${c?c.url:''}" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
    <div class="field" style="margin-top:8px"><input id="sbkey" type="text" dir="ltr" placeholder="anon key" value="${c?c.key:''}" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
    <button class="btn" data-act="saveconnect" style="margin-top:14px">${ar?'ربط':'Connect'}</button>
-   ${c?`<button class="btn" data-act="disconnect" style="margin-top:8px;background:transparent;color:var(--neg);border:1px solid var(--line)">${ar?'فصل':'Disconnect'}</button>`:''}`);
+   ${sbCfg()?`<button class="btn" data-act="disconnect" style="margin-top:8px;background:transparent;color:var(--neg);border:1px solid var(--line)">${ar?'فصل':'Disconnect'}</button>`:''}`);
 }
 </script>
 </body>
