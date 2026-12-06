@@ -212,7 +212,7 @@ body.sheetopen{overflow:hidden;touch-action:none;height:100%}
 body.sheetopen .wrap{overflow:hidden}
 
 /* ---------- themes v2: distinct backgrounds, fills, borders, radius ---------- */
-body::before{background:var(--wash,radial-gradient(560px 420px at 88% -8%,var(--a-soft),transparent 70%),radial-gradient(480px 360px at -10% 22%,rgba(143,180,255,.07),transparent 72%),linear-gradient(180deg,var(--bg2),var(--bg) 45%))}
+body::before{opacity:var(--gm,1);background:var(--wash,radial-gradient(560px 420px at 88% -8%,var(--a-soft),transparent 70%),radial-gradient(480px 360px at -10% 22%,rgba(143,180,255,.07),transparent 72%),linear-gradient(180deg,var(--bg2),var(--bg) 45%))}
 
 /* glass */
 body[data-theme="glass"]{--r:20px;
@@ -261,6 +261,68 @@ body[data-theme="supabase"][data-mode="light"]{--bg:#f7f8f9;--bg2:#fff;--tx:#141
 .btn,.field{border-radius:calc(var(--r) - 4px)}
 .iconbtn,.pill{border-radius:calc(var(--r) - 8px)}
 .tabbar{border-radius:calc(var(--r) + 2px)}
+
+
+/* ---------- motion (effects) ---------- */
+@keyframes enter{from{opacity:0;transform:translate3d(0,14px,0)}to{opacity:1;transform:none}}
+@keyframes pop{0%{opacity:0;transform:scale(.86)}60%{transform:scale(1.03)}100%{opacity:1;transform:scale(1)}}
+@keyframes spcw{to{transform:rotate(360deg)}}
+@keyframes spccw{to{transform:rotate(-360deg)}}
+@keyframes spbreath{50%{transform:scale(1.08)}}
+@keyframes spdot{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes toastin{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+.wrap{animation:enter .36s cubic-bezier(.2,.9,.25,1) both}
+.wrap>*{animation:enter .42s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0)*38ms)}
+.btn,.tabplus,.key,.chip,.iconbtn,.row,.tab,.seg button,.it{transition:transform .12s ease,background-color .18s ease,color .18s ease}
+.btn:active{transform:scale(.97)}
+.tabplus:active{transform:scale(.9)}
+.key:active{transform:scale(.94)}
+.chip:active,.iconbtn:active{transform:scale(.93)}
+.row:active{transform:scale(.995)}
+.it:active{transform:scale(.99)}
+.tab .tb{transition:background-color .2s,color .2s,transform .16s}
+.tab:active .tb{transform:scale(.9)}
+.toast{animation:toastin .26s cubic-bezier(.2,.9,.25,1) both}
+.card.hero .big{animation:pop .46s cubic-bezier(.2,.9,.25,1) both}
+.lock .key{animation:pop .3s cubic-bezier(.2,.9,.25,1) both}
+.lock .pdot{transition:transform .18s,background-color .18s,border-color .18s}
+.lock .pdot.on{transform:scale(1.12)}
+.lock.shake .pdots{animation:shake .38s ease}
+
+/* splash */
+.splash{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;background:var(--bg);opacity:0;pointer-events:none;transition:opacity .34s ease}
+.splash.on{opacity:1;pointer-events:auto}
+.splash .spring{position:relative;width:148px;height:148px;display:grid;place-items:center}
+.splash .ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.splash .ring circle{fill:none;stroke-linecap:round;transform-origin:50% 50%}
+.splash .r1{stroke:var(--a);stroke-width:3;stroke-dasharray:218 180;animation:spcw 1.7s linear infinite}
+.splash .r2{stroke:var(--a2);stroke-width:3;stroke-dasharray:138 180;animation:spccw 2.3s linear infinite;opacity:.85}
+.splash .splogo{animation:spbreath 2.4s ease-in-out infinite}
+.splash .spname{font-size:15px;font-weight:700;letter-spacing:.3em;color:var(--tx);padding-inline-start:.3em}
+.splash .spdots{display:flex;gap:8px}
+.splash .spdots i{width:7px;height:7px;border-radius:50%;background:var(--a);animation:spdot 1.2s ease-in-out infinite}
+.splash .spdots i:nth-child(2){animation-delay:.16s}
+.splash .spdots i:nth-child(3){animation-delay:.32s}
+
+/* header sync ring */
+.syncing{width:14px;height:14px;border-radius:50%;border:2px solid var(--a-soft);border-top-color:var(--a);animation:spcw .85s linear infinite;display:none;flex:none;margin-inline-start:8px}
+body[data-sync="syncing"] .syncing{display:block}
+body[data-sync="err"] .syncing{display:block;animation:none;border-color:var(--neg);border-top-color:transparent}
+
+.chkload{display:inline-grid;place-items:center;animation:pop .4s cubic-bezier(.2,.9,.25,1) both}
+.barload{position:relative;overflow:hidden;display:inline-block;width:44px;height:14px;border-radius:99px;background:currentColor;opacity:.25}
+
+/* add-expense amount field */
+.hdsticky{position:sticky;top:0;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -16px;padding-inline:16px}
+.hdsticky h1{font-size:17px}
+.amtrow{display:flex;align-items:baseline;gap:8px;margin-top:2px}
+.amtin{flex:1;min-width:0;background:none;border:0;outline:none;color:var(--tx);font-family:inherit;font-size:32px;font-weight:700;letter-spacing:-.6px;font-variant-numeric:tabular-nums;padding:6px 0;min-height:48px;border-radius:0;-webkit-appearance:none;appearance:none}
+.amtin::placeholder{color:var(--mut2);font-weight:600}
+.amtcur{font-size:14px;font-weight:600;color:var(--mut2);flex:none}
+.savepill{height:34px;padding:0 14px;border:0;border-radius:calc(var(--r) - 8px);background:var(--a);color:var(--on);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
+.savepill:active{transform:scale(.96)}
 </style>
 </head>
 <body data-theme="glass" data-mode="dark">
@@ -268,6 +330,7 @@ body[data-theme="supabase"][data-mode="light"]{--bg:#f7f8f9;--bg2:#fff;--tx:#141
 <div id="lock" class="lock hidden"></div>
 <div id="sheet" class="hidden"></div>
 <div id="toast" class="toast hidden"></div>
+<div id="splash" class="splash"></div>
 <script>window.__VERSES__=[{"text": "وَمِنْ ءَايَٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًۭا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةًۭ وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّقَوْمٍۢ يَتَفَكَّرُونَ", "surah": "الروم", "a": 21}, {"text": "وَٱلَّذِينَ يَقُولُونَ رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعْيُنٍۢ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا", "surah": "الفرقان", "a": 74}, {"text": "وَٱللَّهُ جَعَلَ لَكُم مِّنۢ بُيُوتِكُمْ سَكَنًۭا وَجَعَلَ لَكُم مِّن جُلُودِ ٱلْأَنْعَٰمِ بُيُوتًۭا تَسْتَخِفُّونَهَا يَوْمَ ظَعْنِكُمْ وَيَوْمَ إِقَامَتِكُمْ ۙ وَمِنْ أَصْوَافِهَا وَأَوْبَارِهَا وَأَشْعَارِهَآ أَثَٰثًۭا وَمَتَٰعًا إِلَىٰ حِينٍۢ", "surah": "النحل", "a": 80}, {"text": "وَقُل رَّبِّ أَدْخِلْنِى مُدْخَلَ صِدْقٍۢ وَأَخْرِجْنِى مُخْرَجَ صِدْقٍۢ وَٱجْعَل لِّى مِن لَّدُنكَ سُلْطَٰنًۭا نَّصِيرًۭا", "surah": "الإسراء", "a": 80}, {"text": "وَمِنْهُم مَّن يَقُولُ رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ حَسَنَةًۭ وَقِنَا عَذَابَ ٱلنَّارِ", "surah": "البقرة", "a": 201}, {"text": "ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ", "surah": "الرعد", "a": 28}, {"text": "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ ۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمْرِهِۦ ۚ قَدْ جَعَلَ ٱللَّهُ لِكُلِّ شَىْءٍۢ قَدْرًۭا", "surah": "الطلاق", "a": 3}, {"text": "قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ", "surah": "سبإ", "a": 39}, {"text": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ لَا تُحِلُّوا۟ شَعَٰٓئِرَ ٱللَّهِ وَلَا ٱلشَّهْرَ ٱلْحَرَامَ وَلَا ٱلْهَدْىَ وَلَا ٱلْقَلَٰٓئِدَ وَلَآ ءَآمِّينَ ٱلْبَيْتَ ٱلْحَرَامَ يَبْتَغُونَ فَضْلًۭا مِّن رَّبِّهِمْ وَرِضْوَٰنًۭا ۚ وَإِذَا حَلَلْتُمْ فَٱصْطَادُوا۟ ۚ وَلَا يَجْرِمَنَّكُمْ شَنَـَٔانُ قَوْمٍ أَن صَدُّوكُمْ عَنِ ٱلْمَسْجِدِ ٱلْحَرَامِ أَن تَعْتَدُوا۟ ۘ وَتَعَاوَنُوا۟ عَلَى ٱلْبِرِّ وَٱلتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا۟ عَلَى ٱلْإِثْمِ وَٱلْعُدْوَٰنِ ۚ وَٱتَّقُوا۟ ٱللَّهَ ۖ إِنَّ ٱللَّهَ شَدِيدُ ٱلْعِقَابِ", "surah": "المائدة", "a": 2}, {"text": "لِيُنفِقْ ذُو سَعَةٍۢ مِّن سَعَتِهِۦ ۖ وَمَن قُدِرَ عَلَيْهِ رِزْقُهُۥ فَلْيُنفِقْ مِمَّآ ءَاتَىٰهُ ٱللَّهُ ۚ لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا مَآ ءَاتَىٰهَا ۚ سَيَجْعَلُ ٱللَّهُ بَعْدَ عُسْرٍۢ يُسْرًۭا", "surah": "الطلاق", "a": 7}, {"text": "أُحِلَّ لَكُمْ لَيْلَةَ ٱلصِّيَامِ ٱلرَّفَثُ إِلَىٰ نِسَآئِكُمْ ۚ هُنَّ لِبَاسٌۭ لَّكُمْ وَأَنتُمْ لِبَاسٌۭ لَّهُنَّ ۗ عَلِمَ ٱللَّهُ أَنَّكُمْ كُنتُمْ تَخْتَانُونَ أَنفُسَكُمْ فَتَابَ عَلَيْكُمْ وَعَفَا عَنكُمْ ۖ فَٱلْـَٰٔنَ بَٰشِرُوهُنَّ وَٱبْتَغُوا۟ مَا كَتَبَ ٱللَّهُ لَكُمْ ۚ وَكُلُوا۟ وَٱشْرَبُوا۟ حَتَّىٰ يَتَبَيَّنَ لَكُمُ ٱلْخَيْطُ ٱلْأَبْيَضُ مِنَ ٱلْخَيْطِ ٱلْأَسْوَدِ مِنَ ٱلْفَجْرِ ۖ ثُمَّ أَتِمُّوا۟ ٱلصِّيَامَ إِلَى ٱلَّيْلِ ۚ وَلَا تُبَٰشِرُوهُنَّ وَأَنتُمْ عَٰكِفُونَ فِى ٱلْمَسَٰجِدِ ۗ تِلْكَ حُدُودُ ٱللَّهِ فَلَا تَقْرَبُوهَا ۗ كَذَٰلِكَ يُبَيِّنُ ٱللَّهُ ءَايَٰتِهِۦ لِلنَّاسِ لَعَلَّهُمْ يَتَّقُونَ", "surah": "البقرة", "a": 187}, {"text": "لَّيْسَ عَلَى ٱلْأَعْمَىٰ حَرَجٌۭ وَلَا عَلَى ٱلْأَعْرَجِ حَرَجٌۭ وَلَا عَلَى ٱلْمَرِيضِ حَرَجٌۭ وَلَا عَلَىٰٓ أَنفُسِكُمْ أَن تَأْكُلُوا۟ مِنۢ بُيُوتِكُمْ أَوْ بُيُوتِ ءَابَآئِكُمْ أَوْ بُيُوتِ أُمَّهَٰتِكُمْ أَوْ بُيُوتِ إِخْوَٰنِكُمْ أَوْ بُيُوتِ أَخَوَٰتِكُمْ أَوْ بُيُوتِ أَعْمَٰمِكُمْ أَوْ بُيُوتِ عَمَّٰتِكُمْ أَوْ بُيُوتِ أَخْوَٰلِكُمْ أَوْ بُيُوتِ خَٰلَٰتِكُمْ أَوْ مَا مَلَكْتُم مَّفَاتِحَهُۥٓ أَوْ صَدِيقِكُمْ ۚ لَيْسَ عَلَيْكُمْ جُنَاحٌ أَن تَأْكُلُوا۟ جَمِيعًا أَوْ أَشْتَاتًۭا ۚ فَإِذَا دَخَلْتُم بُيُوتًۭا فَسَلِّمُوا۟ عَلَىٰٓ أَنفُسِكُمْ تَحِيَّةًۭ مِّنْ عِندِ ٱللَّهِ مُبَٰرَكَةًۭ طَيِّبَةًۭ ۚ كَذَٰلِكَ يُبَيِّنُ ٱللَّهُ لَكُمُ ٱلْءَايَٰتِ لَعَلَّكُمْ تَعْقِلُونَ", "surah": "النور", "a": 61}];</script>
 <script>/* Baytna app - core */
 const KEY='baytna.v1';
@@ -329,9 +392,39 @@ function load(){
   }catch(e){return null}
 }
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){toast('مش قادر أحفظ',1)}}
+function splashBuild(){
+  const el=document.getElementById('splash'); if(!el)return;
+  el.innerHTML=`<div class="spring"><svg class="ring" viewBox="0 0 100 100"><circle class="r1" cx="50" cy="50" r="45"/><circle class="r2" cx="50" cy="50" r="38"/></svg><div class="splogo">${MARK(58)}</div></div>
+    <div class="spname">${(S&&S.settings&&S.settings.appName)||'بيتنا'}</div>
+    <div class="spdots"><i></i><i></i><i></i></div>`;
+  el.style.display='flex'; el.classList.add('on');
+}
+function splashHide(){
+  const el=document.getElementById('splash'); if(!el)return;
+  el.classList.remove('on');
+  setTimeout(()=>{el.style.display='none'},400);
+}
+function reveal(root){
+  if(!root)return;
+  const kids=root.querySelectorAll('.wrap>*');
+  for(let i=0;i<kids.length;i++)kids[i].style.setProperty('--i',Math.min(i,9));
+}
+let lastAct=Date.now();
+['click','touchstart','keydown','input','scroll'].forEach(ev=>document.addEventListener(ev,()=>{lastAct=Date.now()},{passive:true}));
+function autoLockTick(){
+  const m=Number((S&&S.settings&&S.settings.autoLock)||0);
+  if(!m||!S||!S.settings.pin)return;
+  const lockEl=document.getElementById('lock');
+  if(!lockEl||!lockEl.classList.contains('hidden'))return;
+  if(Date.now()-lastAct>m*60000){pinBuf='';pinFirst='';renderLock(false);}
+}
+setInterval(autoLockTick,15000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)autoLockTick()});
 function boot(){
   S=load()||JSON.parse(JSON.stringify(DEF));
   applyTheme();
+  splashBuild();
+  setTimeout(splashHide,1000);
   if(!S.settings.pin){ renderLock(true); } else { renderLock(false); }
 }
 function money(n,cur){
@@ -376,7 +469,9 @@ function applyTheme(){
   document.body.dataset.mode=mode;
   document.documentElement.lang=s.lang||'ar';
   document.documentElement.dir=(s.lang==='en')?'ltr':'rtl';
-  document.documentElement.style.setProperty('--gm',(Number(s.transparency)||60)/100);
+  const gmv=(0.35+0.65*((Number(s.transparency)||60)/100)).toFixed(3);
+  document.documentElement.style.setProperty('--gm',gmv);
+  if(document.body)document.body.style.setProperty('--gm',gmv);
   document.title=s.appName||'بيتنا';
 }
 function toast(msg,err){
@@ -391,6 +486,7 @@ function loadingHTML(){
   if(st==='dots')return '<span class="dotsload"><i></i><i></i><i></i></span>';
   if(st==='bar')return '<span class="barload"></span>';
   if(st==='spin')return '<span class="sp"></span>';
+  if(st==='check')return `<span class="chkload">${ico('check',17,2.6)}</span>`;
   return '<span class="sp"></span>';
 }
 </script>
@@ -550,7 +646,7 @@ function vHome(){
   const rec=[...S.entries].sort((a,b)=>b.ts-a.ts).slice(0,3);
   return `<div class="wrap">
    <div class="hd">
-     <div class="brand">${MARK(28)}<div><div class="nm">${s.appName}</div><div class="sb">مصاريف البيت</div></div></div>
+     <div class="brand">${MARK(28)}<span class="syncing"></span><div><div class="nm">${s.appName}</div><div class="sb">مصاريف البيت</div></div></div>
      <div class="tools"><div class="pill" data-act="go" data-v="list">${monthName()} ${ico('chev',13)}</div>
      <button class="iconbtn" data-act="go" data-v="settings">${ico('gear',16)}</button></div>
    </div>
@@ -601,12 +697,11 @@ function vAdd(){
   const c=current||{amount:'',cat:S.cats[0]&&S.cats[0].id,note:'',date:today()};
   current=c;
   return `<div class="wrap">
-   <div class="hd"><button class="iconbtn" data-act="back">${ico('x',16)}</button><h1>${t('add')}</h1><div style="width:36px"></div></div>
+   <div class="hd hdsticky"><button class="iconbtn" data-act="back">${ico('x',16)}</button><h1>${t('add')}</h1>
+     <button class="savepill" data-act="saveentry">${t('save')}</button></div>
    <div style="padding:6px 2px 4px"><div class="lbl">${t('amount')}</div>
-     <div style="display:flex;align-items:baseline;gap:8px;margin-top:2px">
-       <div class="amtd" id="amtd">${c.amount||'0'}</div><input id="amt" type="hidden" value="${c.amount}">
-       <div style="font-size:14px;font-weight:600;color:var(--mut2)">${cur()}</div></div>
-     <div class="kp">${['1','2','3','4','5','6','7','8','9','.','0','b'].map(k=>`<button data-act="amtkey" data-v="${k}">${k==='b'?ico('x',18):k}</button>`).join('')}</div></div>
+     <div class="amtrow"><input id="amt" class="amtin" type="text" inputmode="decimal" enterkeyhint="done" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="0" value="${c.amount}">
+       <span class="amtcur">${cur()}</span></div></div>
    <div style="margin-top:12px"><div class="lbl" style="margin:0 2px 7px">${t('cat')}</div>
      <div class="dd">${S.cats.map(x=>`<button class="it ${x.id===c.cat?'on':''}" data-act="pickcat" data-id="${x.id}">
        <span class="ic sm">${ico(x.icon,15)}</span><span>${x.name}</span><span class="n">${money(spentCat(x.id))}</span></button>`).join('')}
@@ -892,6 +987,7 @@ function go(v){
   else if(v==='budget')app.innerHTML=vBudget();
   else if(v==='cats')app.innerHTML=vCats();
   else if(v==='settings')app.innerHTML=vSettings();
+  reveal(app);
   window.scrollTo(0,0);
   startVerseTimer();
   if(v==='home')loadPrayer();
@@ -903,11 +999,6 @@ function act(a,el){
     case 'go': go(v); break;
     case 'back': go('home'); break;
     case 'pickcat': current.cat=id; document.querySelectorAll('.dd .it').forEach(b=>b.classList.toggle('on',b.dataset.id===id)); break;
-    case 'amtkey': {
-      const h=document.getElementById('amt'); let a=String(h.value||''); const k=v;
-      if(k==='b')a=a.slice(0,-1); else if(k==='.'){if(a.indexOf('.')<0)a=(a||'0')+'.'} else if(a.length<9){a=(a==='0'?'':a)+k}
-      h.value=a; current.amount=a; document.getElementById('amtd').textContent=a||'0'; break;
-    }
     case 'saveentry': {
       const amt=Number(document.getElementById('amt').value);
       if(!amt||amt<=0){toast('اكتب مبلغ صحيح',1);return}
@@ -1042,6 +1133,11 @@ document.addEventListener('click',e=>{
   e.preventDefault(); act(el.dataset.act,el);
 });
 document.addEventListener('input',e=>{
+  if(e.target.id==='amt'){
+    const v=String(e.target.value).replace(/[^0-9.]/g,'').replace(/(\..*)\./g,'$1');
+    if(v!==e.target.value)e.target.value=v;
+    if(current)current.amount=v;
+  }
   if(e.target.dataset.act==='settrans'){setS('transparency',Number(e.target.value));applyTheme();
     e.target.nextElementSibling.textContent=e.target.value+'%';}
 });
@@ -1068,6 +1164,7 @@ function syncText(){
 }
 function setSync(st){
   syncState=st;
+  try{document.body.dataset.sync=st}catch(e){}
   const el=document.getElementById('syncst'); if(el) el.textContent=syncText();
   const dt=document.getElementById('syncdot'); if(dt) dt.className='tag '+(st==='ok'?'pos':st==='err'?'neg':'');
   if(dt) dt.textContent=st==='ok'?'متصل':st==='err'?'خطأ':st==='syncing'?'...':'—';
