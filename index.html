@@ -309,7 +309,7 @@ body[data-theme="supabase"][data-mode="light"]{--bg:#f7f8f9;--bg2:#fff;--tx:#141
 /* header sync ring */
 .syncing{width:14px;height:14px;border-radius:50%;border:2px solid var(--a-soft);border-top-color:var(--a);animation:spcw .85s linear infinite;display:none;flex:none;margin-inline-start:8px}
 body[data-sync="syncing"] .syncing{display:block}
-body[data-sync="err"] .syncing{display:block;animation:none;border-color:var(--neg);border-top-color:transparent}
+body[data-sync="err"] .syncing,body[data-sync="auth"] .syncing{display:block;animation:none;border-color:var(--neg);border-top-color:transparent}
 
 .chkload{display:inline-grid;place-items:center;animation:pop .4s cubic-bezier(.2,.9,.25,1) both}
 .barload{position:relative;overflow:hidden;display:inline-block;width:44px;height:14px;border-radius:99px;background:currentColor;opacity:.25}
@@ -323,6 +323,16 @@ body[data-sync="err"] .syncing{display:block;animation:none;border-color:var(--n
 .amtcur{font-size:14px;font-weight:600;color:var(--mut2);flex:none}
 .savepill{height:34px;padding:0 14px;border:0;border-radius:calc(var(--r) - 8px);background:var(--a);color:var(--on);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;flex:none}
 .savepill:active{transform:scale(.96)}
+
+/* sign in */
+.signin{position:fixed;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;background:var(--bg);padding:calc(24px + var(--sat)) 22px calc(24px + var(--sab))}
+.si-box{width:100%;max-width:360px;display:flex;flex-direction:column;align-items:center}
+.si-t{font-size:22px;font-weight:700;margin-top:14px;letter-spacing:-.4px}
+.si-s{font-size:12.5px;color:var(--mut2);margin:6px 0 14px;text-align:center;line-height:1.7}
+.si-in{width:100%;height:52px;border-radius:calc(var(--r) - 6px);background:var(--field);border:1px solid var(--line);color:var(--tx);font-family:inherit;font-size:17px;font-weight:500;padding:0 14px;outline:none;margin-top:10px;-webkit-appearance:none;appearance:none}
+.si-in::placeholder{color:var(--mut2);font-weight:400}
+.si-err{color:var(--neg);font-size:13px;min-height:20px;margin-top:10px;text-align:center}
+.si-box .btn{margin-top:4px}
 </style>
 </head>
 <body data-theme="glass" data-mode="dark">
@@ -331,6 +341,7 @@ body[data-sync="err"] .syncing{display:block;animation:none;border-color:var(--n
 <div id="sheet" class="hidden"></div>
 <div id="toast" class="toast hidden"></div>
 <div id="splash" class="splash"></div>
+<div id="signin" class="signin hidden"></div>
 <script>window.__VERSES__=[{"text": "وَمِنْ ءَايَٰتِهِۦٓ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَٰجًۭا لِّتَسْكُنُوٓا۟ إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةًۭ وَرَحْمَةً ۚ إِنَّ فِى ذَٰلِكَ لَءَايَٰتٍۢ لِّقَوْمٍۢ يَتَفَكَّرُونَ", "surah": "الروم", "a": 21}, {"text": "وَٱلَّذِينَ يَقُولُونَ رَبَّنَا هَبْ لَنَا مِنْ أَزْوَٰجِنَا وَذُرِّيَّٰتِنَا قُرَّةَ أَعْيُنٍۢ وَٱجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا", "surah": "الفرقان", "a": 74}, {"text": "وَٱللَّهُ جَعَلَ لَكُم مِّنۢ بُيُوتِكُمْ سَكَنًۭا وَجَعَلَ لَكُم مِّن جُلُودِ ٱلْأَنْعَٰمِ بُيُوتًۭا تَسْتَخِفُّونَهَا يَوْمَ ظَعْنِكُمْ وَيَوْمَ إِقَامَتِكُمْ ۙ وَمِنْ أَصْوَافِهَا وَأَوْبَارِهَا وَأَشْعَارِهَآ أَثَٰثًۭا وَمَتَٰعًا إِلَىٰ حِينٍۢ", "surah": "النحل", "a": 80}, {"text": "وَقُل رَّبِّ أَدْخِلْنِى مُدْخَلَ صِدْقٍۢ وَأَخْرِجْنِى مُخْرَجَ صِدْقٍۢ وَٱجْعَل لِّى مِن لَّدُنكَ سُلْطَٰنًۭا نَّصِيرًۭا", "surah": "الإسراء", "a": 80}, {"text": "وَمِنْهُم مَّن يَقُولُ رَبَّنَآ ءَاتِنَا فِى ٱلدُّنْيَا حَسَنَةًۭ وَفِى ٱلْءَاخِرَةِ حَسَنَةًۭ وَقِنَا عَذَابَ ٱلنَّارِ", "surah": "البقرة", "a": 201}, {"text": "ٱلَّذِينَ ءَامَنُوا۟ وَتَطْمَئِنُّ قُلُوبُهُم بِذِكْرِ ٱللَّهِ ۗ أَلَا بِذِكْرِ ٱللَّهِ تَطْمَئِنُّ ٱلْقُلُوبُ", "surah": "الرعد", "a": 28}, {"text": "وَيَرْزُقْهُ مِنْ حَيْثُ لَا يَحْتَسِبُ ۚ وَمَن يَتَوَكَّلْ عَلَى ٱللَّهِ فَهُوَ حَسْبُهُۥٓ ۚ إِنَّ ٱللَّهَ بَٰلِغُ أَمْرِهِۦ ۚ قَدْ جَعَلَ ٱللَّهُ لِكُلِّ شَىْءٍۢ قَدْرًۭا", "surah": "الطلاق", "a": 3}, {"text": "قُلْ إِنَّ رَبِّى يَبْسُطُ ٱلرِّزْقَ لِمَن يَشَآءُ مِنْ عِبَادِهِۦ وَيَقْدِرُ لَهُۥ ۚ وَمَآ أَنفَقْتُم مِّن شَىْءٍۢ فَهُوَ يُخْلِفُهُۥ ۖ وَهُوَ خَيْرُ ٱلرَّٰزِقِينَ", "surah": "سبإ", "a": 39}, {"text": "يَٰٓأَيُّهَا ٱلَّذِينَ ءَامَنُوا۟ لَا تُحِلُّوا۟ شَعَٰٓئِرَ ٱللَّهِ وَلَا ٱلشَّهْرَ ٱلْحَرَامَ وَلَا ٱلْهَدْىَ وَلَا ٱلْقَلَٰٓئِدَ وَلَآ ءَآمِّينَ ٱلْبَيْتَ ٱلْحَرَامَ يَبْتَغُونَ فَضْلًۭا مِّن رَّبِّهِمْ وَرِضْوَٰنًۭا ۚ وَإِذَا حَلَلْتُمْ فَٱصْطَادُوا۟ ۚ وَلَا يَجْرِمَنَّكُمْ شَنَـَٔانُ قَوْمٍ أَن صَدُّوكُمْ عَنِ ٱلْمَسْجِدِ ٱلْحَرَامِ أَن تَعْتَدُوا۟ ۘ وَتَعَاوَنُوا۟ عَلَى ٱلْبِرِّ وَٱلتَّقْوَىٰ ۖ وَلَا تَعَاوَنُوا۟ عَلَى ٱلْإِثْمِ وَٱلْعُدْوَٰنِ ۚ وَٱتَّقُوا۟ ٱللَّهَ ۖ إِنَّ ٱللَّهَ شَدِيدُ ٱلْعِقَابِ", "surah": "المائدة", "a": 2}, {"text": "لِيُنفِقْ ذُو سَعَةٍۢ مِّن سَعَتِهِۦ ۖ وَمَن قُدِرَ عَلَيْهِ رِزْقُهُۥ فَلْيُنفِقْ مِمَّآ ءَاتَىٰهُ ٱللَّهُ ۚ لَا يُكَلِّفُ ٱللَّهُ نَفْسًا إِلَّا مَآ ءَاتَىٰهَا ۚ سَيَجْعَلُ ٱللَّهُ بَعْدَ عُسْرٍۢ يُسْرًۭا", "surah": "الطلاق", "a": 7}, {"text": "أُحِلَّ لَكُمْ لَيْلَةَ ٱلصِّيَامِ ٱلرَّفَثُ إِلَىٰ نِسَآئِكُمْ ۚ هُنَّ لِبَاسٌۭ لَّكُمْ وَأَنتُمْ لِبَاسٌۭ لَّهُنَّ ۗ عَلِمَ ٱللَّهُ أَنَّكُمْ كُنتُمْ تَخْتَانُونَ أَنفُسَكُمْ فَتَابَ عَلَيْكُمْ وَعَفَا عَنكُمْ ۖ فَٱلْـَٰٔنَ بَٰشِرُوهُنَّ وَٱبْتَغُوا۟ مَا كَتَبَ ٱللَّهُ لَكُمْ ۚ وَكُلُوا۟ وَٱشْرَبُوا۟ حَتَّىٰ يَتَبَيَّنَ لَكُمُ ٱلْخَيْطُ ٱلْأَبْيَضُ مِنَ ٱلْخَيْطِ ٱلْأَسْوَدِ مِنَ ٱلْفَجْرِ ۖ ثُمَّ أَتِمُّوا۟ ٱلصِّيَامَ إِلَى ٱلَّيْلِ ۚ وَلَا تُبَٰشِرُوهُنَّ وَأَنتُمْ عَٰكِفُونَ فِى ٱلْمَسَٰجِدِ ۗ تِلْكَ حُدُودُ ٱللَّهِ فَلَا تَقْرَبُوهَا ۗ كَذَٰلِكَ يُبَيِّنُ ٱللَّهُ ءَايَٰتِهِۦ لِلنَّاسِ لَعَلَّهُمْ يَتَّقُونَ", "surah": "البقرة", "a": 187}, {"text": "لَّيْسَ عَلَى ٱلْأَعْمَىٰ حَرَجٌۭ وَلَا عَلَى ٱلْأَعْرَجِ حَرَجٌۭ وَلَا عَلَى ٱلْمَرِيضِ حَرَجٌۭ وَلَا عَلَىٰٓ أَنفُسِكُمْ أَن تَأْكُلُوا۟ مِنۢ بُيُوتِكُمْ أَوْ بُيُوتِ ءَابَآئِكُمْ أَوْ بُيُوتِ أُمَّهَٰتِكُمْ أَوْ بُيُوتِ إِخْوَٰنِكُمْ أَوْ بُيُوتِ أَخَوَٰتِكُمْ أَوْ بُيُوتِ أَعْمَٰمِكُمْ أَوْ بُيُوتِ عَمَّٰتِكُمْ أَوْ بُيُوتِ أَخْوَٰلِكُمْ أَوْ بُيُوتِ خَٰلَٰتِكُمْ أَوْ مَا مَلَكْتُم مَّفَاتِحَهُۥٓ أَوْ صَدِيقِكُمْ ۚ لَيْسَ عَلَيْكُمْ جُنَاحٌ أَن تَأْكُلُوا۟ جَمِيعًا أَوْ أَشْتَاتًۭا ۚ فَإِذَا دَخَلْتُم بُيُوتًۭا فَسَلِّمُوا۟ عَلَىٰٓ أَنفُسِكُمْ تَحِيَّةًۭ مِّنْ عِندِ ٱللَّهِ مُبَٰرَكَةًۭ طَيِّبَةًۭ ۚ كَذَٰلِكَ يُبَيِّنُ ٱللَّهُ لَكُمُ ٱلْءَايَٰتِ لَعَلَّكُمْ تَعْقِلُونَ", "surah": "النور", "a": 61}];</script>
 <script>/* Baytna app - core */
 const KEY='baytna.v1';
@@ -1144,7 +1155,7 @@ document.addEventListener('input',e=>{
 window.addEventListener('DOMContentLoaded',()=>{
   boot();
   const s=S.settings;
-  if(s.pin&&!s.lockOnOpen){document.getElementById('lock').classList.add('hidden');go('home')}
+  if(s.pin&&!s.lockOnOpen&&!window.__authGate){document.getElementById('lock').classList.add('hidden');go('home')}
   window.matchMedia('(prefers-color-scheme: light)').addEventListener?.('change',()=>{if(S.settings.mode==='auto')applyTheme()});
 });
 window.__app={get S(){return S},go,save,act,applyTheme};
@@ -1154,7 +1165,7 @@ const CFGKEY='baytna.sb';
 const DEF_CFG={url:'https://vhpitjuhbruemyxpcwyq.supabase.co',key:'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZocGl0anVoYnJ1ZW15eHBjd3lxIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY1NDgxMDIsImV4cCI6MjExMjEyNDEwMn0.9Xq5d1tCHlkGN7GF0FXyqQI2SHNMJKQ6bvKtDIxpDsc'};
 function sbCfg(){try{if(localStorage.getItem('baytna.sboff'))return null;const c=JSON.parse(localStorage.getItem(CFGKEY)||'null');return c&&c.url&&c.key?c:DEF_CFG}catch(e){return DEF_CFG}}
 const SHARED_KEYS=['appName','currency','salary','monthStart','showVerse','showPrayer','verseSec','city','lat','lon','showDevice'];
-let sb=null, syncReady=false, syncState='off', snapE=new Map(), snapKV=new Map();
+let sb=null, session=null, entered=false, syncReady=false, syncState='off', snapE=new Map(), snapKV=new Map();
 let pushT=null, pushing=false, pushAgain=false, pullT=null, pulling=false;
 
 function syncText(){
@@ -1177,7 +1188,7 @@ function kvNow(){
   return m;
 }
 async function push(){
-  if(!sb||!syncReady)return;
+  if(!sb||!session||!syncReady)return;
   if(pushing){pushAgain=true;return}
   pushing=true; setSync('syncing');
   try{
@@ -1199,7 +1210,7 @@ async function push(){
 }
 function syncSoon(){ if(!sb||!syncReady)return; clearTimeout(pushT); pushT=setTimeout(push,350) }
 async function pull(first){
-  if(!sb||pulling)return;
+  if(!sb||!session||pulling)return;
   if(pushT||pushing){clearTimeout(pullT);pullT=setTimeout(()=>pull(first),900);return}
   pulling=true; if(first)setSync('syncing');
   try{
@@ -1229,34 +1240,106 @@ async function pull(first){
     if(before!==after&&!sheetOpen&&view!=='add'){applyTheme();go(view)}
     pulling=false;
     await push();
-  }catch(e){console.warn('sync pull',e); pulling=false; setSync('err'); }
+  }catch(e){
+    console.warn('sync pull',e); pulling=false;
+    const st=(e&&(e.status||e.code))||0;
+    if(st===401||st===403||/jwt|token|expired/i.test(String(e&&e.message||''))){
+      session=null; entered=false; setSync('auth'); showSignIn(); return;
+    }
+    setSync('err'); }
 }
 function save0(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 const _save=save;
 save=function(){_save(); syncSoon()};
 function syncLocalWipe(){syncReady=false;snapE=new Map();snapKV=new Map()}
-function syncNow(){ if(!sbCfg()){sheetConnect();return} if(!sb){startSync();return} pull(!syncReady) }
-function startSync(){
-  const cfg=sbCfg(); if(!cfg){setSync('nocfg'); return}
-  const go2=()=>{
+function syncNow(){ if(!sbCfg()){sheetConnect();return} if(!sb||!session){startSync();return} pull(!syncReady) }
+function showSignIn(){
+  const el=document.getElementById('signin'); if(!el)return;
+  if(!el.innerHTML.trim()){
+    el.innerHTML=`<div class="si-box">
+      ${MARK(44)}
+      <div class="si-t">${(S&&S.settings&&S.settings.appName)||'بيتنا'}</div>
+      <div class="si-s">ادخل بحساب البيت عشان المصاريف تتزامن بين التليفونات</div>
+      <input id="si-email" class="si-in" type="email" inputmode="email" dir="ltr" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="البريد الإلكتروني">
+      <input id="si-pass" class="si-in" type="password" dir="ltr" autocomplete="current-password" placeholder="كلمة السر">
+      <div class="si-err" id="si-err"></div>
+      <button class="btn" id="si-go">دخول</button>
+    </div>`;
+    document.getElementById('si-go').addEventListener('click',doSignIn);
+    document.getElementById('si-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doSignIn()});
+  }
+  el.classList.remove('hidden'); el.style.display='flex';
+  setSync('auth');
+}
+function hideSignIn(){
+  const el=document.getElementById('signin'); if(!el)return;
+  el.classList.add('hidden'); el.style.display='none';
+}
+async function doSignIn(){
+  const err=document.getElementById('si-err'), btn=document.getElementById('si-go');
+  const em=(document.getElementById('si-email').value||'').trim();
+  const pw=document.getElementById('si-pass').value||'';
+  if(!em||!pw){err.textContent='اكتب البريد وكلمة السر';return}
+  if(!sb){ startSync(); err.textContent='بيحاول يتصل... جرّب تاني بعد لحظة'; return }
+  btn.disabled=true; const old=btn.textContent; btn.textContent='بيدخل...'; err.textContent='';
+  try{
+    const r=await sb.auth.signInWithPassword({email:em,password:pw});
+    if(r.error)throw r.error;
+    session=(r.data&&r.data.session)||null;
+    if(!session)throw new Error('no session');
+    document.getElementById('si-pass').value='';
+    hideSignIn(); connectLive(); enterApp();
+  }catch(e){
+    err.textContent='البريد أو كلمة السر مش صح';
+  }finally{ btn.disabled=false; btn.textContent=old||'دخول'; }
+}
+function enterApp(){
+  hideSignIn();
+  if(entered)return; entered=true;
+  const s=S.settings, lockEl=document.getElementById('lock');
+  if(!s.pin){ renderLock(true); return }
+  if(s.lockOnOpen){ renderLock(false); return }
+  lockEl.classList.add('hidden'); go('home');
+}
+function connectLive(){
+  if(!sb||!session)return;
+  if(!window.__live){
     try{
-      sb=window.supabase.createClient(cfg.url,cfg.key);
-      pull(true);
-      sb.channel('baytna-live')
+      window.__live=sb.channel('baytna-live')
         .on('postgres_changes',{event:'*',schema:'public',table:'baytna_entries'},()=>{clearTimeout(pullT);pullT=setTimeout(()=>pull(false),250)})
         .on('postgres_changes',{event:'*',schema:'public',table:'baytna_kv'},()=>{clearTimeout(pullT);pullT=setTimeout(()=>pull(false),250)})
         .subscribe();
-    }catch(e){console.warn(e); setSync('err')}
+    }catch(e){console.warn(e)}
+  }
+  pull(true);
+}
+function startSync(){
+  const cfg=sbCfg(); if(!cfg){setSync('nocfg'); return}
+  const boot2=async()=>{
+    try{
+      if(!sb)sb=window.supabase.createClient(cfg.url,cfg.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+      try{
+        sb.auth.onAuthStateChange((ev,se)=>{
+          session=se||null;
+          if(!session){ if(ev==='SIGNED_OUT'){entered=false;showSignIn()} }
+          else if(ev==='SIGNED_IN'||ev==='TOKEN_REFRESHED'){ connectLive(); enterApp(); }
+        });
+      }catch(e){}
+      const r=await sb.auth.getSession();
+      session=(r&&r.data&&r.data.session)||null;
+      if(!session){ setSync('auth'); showSignIn(); return }
+      connectLive(); enterApp();
+    }catch(e){ console.warn('auth',e); setSync('err'); showSignIn() }
   };
-  if(window.supabase){go2();return}
-  const s=document.createElement('script');
-  s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
-  s.onload=go2; s.onerror=()=>setSync('off');
-  document.head.appendChild(s);
+  if(window.supabase){boot2();return}
+  const sc=document.createElement('script');
+  sc.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2';
+  sc.onload=boot2; sc.onerror=()=>setSync('off');
+  document.head.appendChild(sc);
 }
 window.addEventListener('DOMContentLoaded',startSync);
-window.addEventListener('online',()=>{if(sb)pull(!syncReady);else startSync()});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb)pull(!syncReady)});
+window.addEventListener('online',()=>{if(sb&&session)pull(!syncReady);else startSync()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sb&&session)pull(!syncReady)});
 
 let askT=null;
 function askConnect(){
@@ -1281,6 +1364,9 @@ function sheetConnect(){
 }
 
 setInterval(()=>{if(sb&&!document.hidden)pull(!syncReady)},60000);
+
+window.__authGate=!!sbCfg();
+window.__auth={get session(){return session},get sb(){return sb},showSignIn,hideSignIn,doSignIn,enterApp,connectLive,startSync};
 </script>
 </body>
 </html>
